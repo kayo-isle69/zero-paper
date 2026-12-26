@@ -55,7 +55,12 @@ object PdfMath {
             .replace(Regex("""[\\/:*?"<>|\r\n]+"""), "_")
             .trim('.', ' ')
         val base = if (cleaned.isEmpty()) "ZeroPaper" else cleaned
-        return if (base.endsWith(".pdf", ignoreCase = true)) base else "$base.pdf"
+        val stem = if (base.endsWith(".pdf", ignoreCase = true)) {
+            base.dropLast(4).ifEmpty { "ZeroPaper" }
+        } else {
+            base
+        }
+        return "$stem.pdf"
     }
 
     fun computePageSizePoints(imageWidth: Int, imageHeight: Int, pageSize: PdfPageSize): Pair<Int, Int> {
