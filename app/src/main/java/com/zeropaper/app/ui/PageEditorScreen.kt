@@ -42,10 +42,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -88,8 +88,10 @@ fun PageEditorScreen(
     var edits by remember(page.id) { mutableStateOf(page.edits) }
     var selectedTab by remember { mutableIntStateOf(0) } // 0=Crop/Rotate, 1=Filters, 2=Adjust
 
-    val previewState by produceState<Pair<Int, Bitmap?>>(
-        initialValue = edits.rotationDegrees to null,
+    var previewState by remember(projectId, page.id) {
+        mutableStateOf<Pair<Int, Bitmap?>>(edits.rotationDegrees to null)
+    }
+    LaunchedEffect(
         projectId,
         page.id,
         edits.rotationDegrees,
@@ -102,7 +104,7 @@ fun PageEditorScreen(
             val file = store.pageFile(projectId, page.originalFileName)
             ImageProcessor.loadEditorPreviewBitmap(file, edits, maxDimensionPx = 1400)
         }
-        value = targetRot to loaded
+        previewState = targetRot to loaded
     }
     val previewRotation = previewState.first
     val previewBitmap = previewState.second

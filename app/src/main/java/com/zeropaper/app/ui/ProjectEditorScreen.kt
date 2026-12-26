@@ -50,9 +50,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -309,8 +309,9 @@ private fun PageGridCard(
     onRotate: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val thumb by produceState<Bitmap?>(initialValue = null, projectId, page.id, page.edits) {
-        value = withContext(Dispatchers.IO) {
+    var thumb by remember(projectId, page.id) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(projectId, page.id, page.edits) {
+        thumb = withContext(Dispatchers.IO) {
             val file = store.pageFile(projectId, page.originalFileName)
             ImageProcessor.loadEditedBitmap(file, page.edits, maxDimensionPx = 560)
         }

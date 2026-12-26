@@ -48,9 +48,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -279,8 +279,9 @@ private fun ProjectCard(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     val firstPage = project.pages.firstOrNull()
-    val coverBitmap by produceState<Bitmap?>(initialValue = null, project.id, firstPage?.id, firstPage?.edits) {
-        value = if (firstPage == null) {
+    var coverBitmap by remember(project.id, firstPage?.id) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(project.id, firstPage?.id, firstPage?.edits) {
+        coverBitmap = if (firstPage == null) {
             null
         } else {
             withContext(Dispatchers.IO) {
